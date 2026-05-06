@@ -1,0 +1,149 @@
+[
+  {
+    "name": "大额交易人工审核",
+    "description": "金额超过10万的订单需要人工审核",
+    "priority": 95,
+    "conditions": [
+      { "field": "amount", "operator": "gt", "value": 100000 }
+    ],
+    "actions": [
+      { "type": "route_to_human", "params": { "reason": "大额交易需人工审核", "department": "风控部" } }
+    ],
+    "enabled": true,
+    "tags": ["风控", "金额", "审核"],
+    "groupId": "risk-control"
+  },
+  {
+    "name": "新用户首单限额",
+    "description": "新注册用户首单限额5000元",
+    "priority": 90,
+    "conditions": [
+      { "field": "user.isNew", "operator": "eq", "value": true },
+      { "field": "user.orderCount", "operator": "eq", "value": 0 },
+      { "field": "amount", "operator": "gt", "value": 5000 }
+    ],
+    "actions": [
+      { "type": "reject", "params": { "reason": "新用户首单限额5000元" } }
+    ],
+    "enabled": true,
+    "tags": ["风控", "新用户", "限额"],
+    "groupId": "risk-control"
+  },
+  {
+    "name": "同IP高频下单检测",
+    "description": "同一IP在10分钟内下单超过3次标记为异常",
+    "priority": 85,
+    "conditions": [
+      { "field": "ipOrderCount10min", "operator": "gt", "value": 3 }
+    ],
+    "actions": [
+      { "type": "flag", "params": { "reason": "同IP高频下单", "risk": "high" } },
+      { "type": "send_alert", "params": { "channel": "风控告警", "message": "检测到同IP高频下单" } }
+    ],
+    "enabled": true,
+    "tags": ["风控", "IP", "频率"],
+    "groupId": "risk-control"
+  },
+  {
+    "name": "高风险地区订单标记",
+    "description": "高风险地区订单自动标记",
+    "priority": 80,
+    "conditions": [
+      { "field": "shippingRegion", "operator": "in", "value": ["XX省", "YY省", "ZZ自治区"] }
+    ],
+    "actions": [
+      { "type": "flag", "params": { "reason": "高风险地区订单", "risk": "medium" } }
+    ],
+    "enabled": true,
+    "tags": ["风控", "地区"],
+    "groupId": "risk-control"
+  },
+  {
+    "name": "VIP客户免审核",
+    "description": "VIP等级>=3的客户免审核",
+    "priority": 95,
+    "conditions": [
+      { "field": "user.vipLevel", "operator": "gte", "value": 3 },
+      { "field": "amount", "operator": "lte", "value": 500000 }
+    ],
+    "actions": [
+      { "type": "approve", "params": { "reason": "VIP客户免审核" } }
+    ],
+    "enabled": true,
+    "tags": ["风控", "VIP", "白名单"],
+    "groupId": "risk-control"
+  },
+  {
+    "name": "夜间大额交易拦截",
+    "description": "23:00-06:00期间的大额交易需额外审核",
+    "priority": 88,
+    "conditions": [
+      { "field": "hourOfDay", "operator": "between", "value": [23, 6] },
+      { "field": "amount", "operator": "gt", "value": 50000 }
+    ],
+    "actions": [
+      { "type": "route_to_human", "params": { "reason": "夜间大额交易需审核", "department": "值班风控" } }
+    ],
+    "enabled": true,
+    "tags": ["风控", "时间", "大额"],
+    "groupId": "risk-control"
+  },
+  {
+    "name": "退款比例异常检测",
+    "description": "用户退款率超过50%标记异常",
+    "priority": 75,
+    "conditions": [
+      { "field": "user.refundRate", "operator": "gt", "value": 0.5 },
+      { "field": "user.orderCount", "operator": "gte", "value": 5 }
+    ],
+    "actions": [
+      { "type": "flag", "params": { "reason": "退款比例异常", "risk": "high" } }
+    ],
+    "enabled": true,
+    "tags": ["风控", "退款"],
+    "groupId": "risk-control"
+  },
+  {
+    "name": "地址信息不完整拦截",
+    "description": "收货地址缺少必要字段时拦截",
+    "priority": 70,
+    "conditions": [
+      { "field": "address.city", "operator": "eq", "value": "" }
+    ],
+    "actions": [
+      { "type": "reject", "params": { "reason": "地址信息不完整" } }
+    ],
+    "enabled": true,
+    "tags": ["风控", "地址"],
+    "groupId": "risk-control"
+  },
+  {
+    "name": "重复订单检测",
+    "description": "同一用户5分钟内重复相同金额订单标记",
+    "priority": 82,
+    "conditions": [
+      { "field": "duplicateOrderCount5min", "operator": "gte", "value": 2 }
+    ],
+    "actions": [
+      { "type": "flag", "params": { "reason": "疑似重复订单", "risk": "medium" } },
+      { "type": "send_alert", "params": { "channel": "运营告警", "message": "检测到疑似重复订单" } }
+    ],
+    "enabled": true,
+    "tags": ["风控", "重复"],
+    "groupId": "risk-control"
+  },
+  {
+    "name": "黑名单用户拦截",
+    "description": "黑名单用户直接拦截",
+    "priority": 100,
+    "conditions": [
+      { "field": "user.blacklisted", "operator": "eq", "value": true }
+    ],
+    "actions": [
+      { "type": "reject", "params": { "reason": "用户在黑名单中" } }
+    ],
+    "enabled": true,
+    "tags": ["风控", "黑名单"],
+    "groupId": "risk-control"
+  }
+]

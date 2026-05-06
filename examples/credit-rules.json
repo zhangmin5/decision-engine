@@ -1,0 +1,143 @@
+[
+  {
+    "name": "年龄范围检查",
+    "description": "申请人年龄必须在18-65岁之间",
+    "priority": 95,
+    "conditions": [
+      { "field": "applicant.age", "operator": "between", "value": [18, 65] }
+    ],
+    "actions": [
+      { "type": "set_value", "params": { "ageCheck": "pass" } }
+    ],
+    "enabled": true,
+    "tags": ["信用", "年龄"],
+    "groupId": "credit-evaluation"
+  },
+  {
+    "name": "征信分数阈值",
+    "description": "征信分数低于600直接拒绝",
+    "priority": 90,
+    "conditions": [
+      { "field": "creditScore", "operator": "lt", "value": 600 }
+    ],
+    "actions": [
+      { "type": "reject", "params": { "reason": "征信分数不足600" } }
+    ],
+    "enabled": true,
+    "tags": ["信用", "征信"],
+    "groupId": "credit-evaluation"
+  },
+  {
+    "name": "负债率限制",
+    "description": "负债率超过70%标记为高风险",
+    "priority": 85,
+    "conditions": [
+      { "field": "debtRatio", "operator": "gt", "value": 0.7 }
+    ],
+    "actions": [
+      { "type": "flag", "params": { "reason": "负债率过高", "risk": "high" } }
+    ],
+    "enabled": true,
+    "tags": ["信用", "负债"],
+    "groupId": "credit-evaluation"
+  },
+  {
+    "name": "月收入要求",
+    "description": "月收入低于5000需要额外审核",
+    "priority": 80,
+    "conditions": [
+      { "field": "monthlyIncome", "operator": "lt", "value": 5000 }
+    ],
+    "actions": [
+      { "type": "route_to_human", "params": { "reason": "收入偏低需额外审核" } }
+    ],
+    "enabled": true,
+    "tags": ["信用", "收入"],
+    "groupId": "credit-evaluation"
+  },
+  {
+    "name": "工作年限要求",
+    "description": "当前工作不满6个月需人工审核",
+    "priority": 75,
+    "conditions": [
+      { "field": "employmentMonths", "operator": "lt", "value": 6 }
+    ],
+    "actions": [
+      { "type": "route_to_human", "params": { "reason": "工作年限不足" } }
+    ],
+    "enabled": true,
+    "tags": ["信用", "工作"],
+    "groupId": "credit-evaluation"
+  },
+  {
+    "name": "逾期记录检查",
+    "description": "近12个月逾期次数超过3次拒绝",
+    "priority": 92,
+    "conditions": [
+      { "field": "overdueCount12m", "operator": "gt", "value": 3 }
+    ],
+    "actions": [
+      { "type": "reject", "params": { "reason": "近期逾期次数过多" } }
+    ],
+    "enabled": true,
+    "tags": ["信用", "逾期"],
+    "groupId": "credit-evaluation"
+  },
+  {
+    "name": "多头借贷检测",
+    "description": "同时借贷机构超过5家标记高风险",
+    "priority": 88,
+    "conditions": [
+      { "field": "lenderCount", "operator": "gt", "value": 5 }
+    ],
+    "actions": [
+      { "type": "flag", "params": { "reason": "多头借贷", "risk": "high" } }
+    ],
+    "enabled": true,
+    "tags": ["信用", "多头借贷"],
+    "groupId": "credit-evaluation"
+  },
+  {
+    "name": "优质客户快速通道",
+    "description": "征信>=750且负债<30%自动通过",
+    "priority": 95,
+    "conditions": [
+      { "field": "creditScore", "operator": "gte", "value": 750 },
+      { "field": "debtRatio", "operator": "lt", "value": 0.3 }
+    ],
+    "actions": [
+      { "type": "approve", "params": { "reason": "优质客户自动通过" } }
+    ],
+    "enabled": true,
+    "tags": ["信用", "优质客户"],
+    "groupId": "credit-evaluation"
+  },
+  {
+    "name": "贷款额度上限",
+    "description": "单笔贷款金额超过月收入24倍需审核",
+    "priority": 82,
+    "conditions": [
+      { "field": "loanToIncomeRatio", "operator": "gt", "value": 24 }
+    ],
+    "actions": [
+      { "type": "route_to_human", "params": { "reason": "贷款金额相对收入偏高" } }
+    ],
+    "enabled": true,
+    "tags": ["信用", "额度"],
+    "groupId": "credit-evaluation"
+  },
+  {
+    "name": "高风险行业限制",
+    "description": "特定高风险行业从业人员需额外审核",
+    "priority": 78,
+    "conditions": [
+      { "field": "industry", "operator": "in", "value": ["娱乐", "博彩", "网贷中介", "地下经济"] }
+    ],
+    "actions": [
+      { "type": "route_to_human", "params": { "reason": "高风险行业需额外审核" } }
+    ],
+    "enabled": true,
+    "tags": ["信用", "行业"],
+    "groupId": "credit-evaluation"
+  }
+]
